@@ -5,6 +5,8 @@ namespace LaunchDarkly\Tests\Impl\Events;
 use LaunchDarkly\Impl\Events\EventSerializer;
 use LaunchDarkly\LDContext;
 use LaunchDarkly\Types\AttributeReference;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
 
 class EventSerializerTest extends TestCase
@@ -610,6 +612,88 @@ class EventSerializerTest extends TestCase
         $es = new EventSerializer(['all_attributes_private' => true]);
         $json = json_decode($es->serializeEvents([$this->makeEvent($context)]), true)[0]['context'];
         $this->assertEquals(['/~1a', 'b'], $json['_meta']['redactedAttributes']);
+    }
+
+    private function serializeWithLogger(LDContext $context, TestHandler $handler, array $options = []): array
+    {
+        $options['logger'] = new Logger('test', [$handler]);
+        $es = new EventSerializer($options);
+        return json_decode($es->serializeEvents([$this->makeEvent($context)]), true)[0]['context'];
+    }
+
+    public function testObjectWithPublicPropertiesIsNotSentAndLogsWarning()
+    {
+        $value = new class() {
+            public $secret = 's';
+            public $city = 'x';
+        };
+        $context = LDContext::builder('user-key')
+            ->set('b', $value)
+            ->set('c', 'kept')
+            ->private('/b/secret')
+            ->build();
+        $handler = new TestHandler();
+        $json = $this->serializeWithLogger($context, $handler);
+        $this->assertArrayNotHasKey('b', $json);
+        $this->assertSame('kept', $json['c']);
+        $this->assertArrayNotHasKey('_meta', $json);
+        $this->assertTrue($handler->hasWarningThatContains('Context attribute "b" of kind "user"'));
+    }
+
+    public function testJsonSerializableIsNotSentWithNoPrivateAttributes()
+    {
+        $value = new class() implements \JsonSerializable {
+            public function jsonSerialize(): mixed
+            {
+                return ['city' => 'x'];
+            }
+        };
+        $context = LDContext::builder('user-key')->set('b', $value)->build();
+        $handler = new TestHandler();
+        $json = $this->serializeWithLogger($context, $handler);
+        $this->assertArrayNotHasKey('b', $json);
+        $this->assertCount(1, $handler->getRecords());
+    }
+
+    public function testNestedNonJsonValueDropsWholeAttribute()
+    {
+        $context = LDContext::builder('user-key')
+            ->set('b', (object)['a' => ['ok' => 1, 'when' => new \DateTimeImmutable()]])
+            ->set('c', [1, new \ArrayObject()])
+            ->set('d', (object)['a' => [1, 'x', null, true, 1.5], 'e' => new \stdClass(), 'f' => []])
+            ->build();
+        $handler = new TestHandler();
+        $json = $this->serializeWithLogger($context, $handler);
+        $this->assertArrayNotHasKey('b', $json);
+        $this->assertArrayNotHasKey('c', $json);
+        $this->assertEquals(['a' => [1, 'x', null, true, 1.5], 'e' => [], 'f' => []], $json['d']);
+        $this->assertTrue($handler->hasWarningThatContains('"b"'));
+        $this->assertTrue($handler->hasWarningThatContains('"c"'));
+        $this->assertFalse($handler->hasWarningThatContains('"d"'));
+    }
+
+    public function testNonJsonValueInWholePrivateAttributeIsRedactedWithoutWarning()
+    {
+        $context = LDContext::builder('user-key')
+            ->set('b', new \DateTimeImmutable())
+            ->private('b')
+            ->build();
+        $handler = new TestHandler();
+        $json = $this->serializeWithLogger($context, $handler);
+        $this->assertArrayNotHasKey('b', $json);
+        $this->assertEquals(['b'], $json['_meta']['redactedAttributes']);
+        $this->assertCount(0, $handler->getRecords());
+    }
+
+    public function testNonJsonValueInMultiKindContextIsDroppedOnlyFromItsKind()
+    {
+        $user = LDContext::builder('user-key')->set('b', new \DateTimeImmutable())->build();
+        $org = LDContext::builder('org-key')->kind('org')->set('b', 'kept')->build();
+        $handler = new TestHandler();
+        $json = $this->serializeWithLogger(LDContext::createMulti($user, $org), $handler);
+        $this->assertArrayNotHasKey('b', $json['user']);
+        $this->assertSame('kept', $json['org']['b']);
+        $this->assertTrue($handler->hasWarningThatContains('Context attribute "b" of kind "user"'));
     }
 
     public function testContextKey()
