@@ -75,14 +75,15 @@ class OperatorsTest extends TestCase
      * @testWith ["1970-01-01T00:00:01.1234Z", 1123]
      *           ["1970-01-01T00:00:01.12345Z", 1123]
      *           ["1970-01-01T00:00:01.123456Z", 1123]
+     *           ["1970-01-01T00:00:01.1234567Z", 1123]
      *           ["1970-01-01T00:00:01.123456789Z", 1123]
      *           ["1970-01-01T00:00:01.999999999Z", 1999]
      *           ["1970-01-01T09:00:01.123456+09:00", 1123]
-     *           ["1970-01-01T00:00:01.1234567890123Z", 1123]
+     *           ["1969-12-31T19:00:01.1234567-05:00", 1123]
      */
     public function testParseTimeWithMoreThanThreeFractionDigits(string $input, int $expected)
     {
-        // RFC 3339 allows any number of fractional digits. Digits below milliseconds are truncated.
+        // LaunchDarkly accepts up to nine fractional digits. Digits below milliseconds are truncated.
         $this->assertSame($expected, Operators::parseTime($input));
     }
 
@@ -91,6 +92,8 @@ class OperatorsTest extends TestCase
      *           ["1970-01-01T00:00:01.123456"]
      *           ["1970-01-01T00:00.123456Z"]
      *           ["1970-01-01 00:00:01.123456Z"]
+     *           ["1970-01-01T00:00:01.1234567890Z"]
+     *           ["1970-01-01T00:00:01.1234567890123Z"]
      */
     public function testParseTimeRejectsMalformedTimestampWithFraction(string $input)
     {
