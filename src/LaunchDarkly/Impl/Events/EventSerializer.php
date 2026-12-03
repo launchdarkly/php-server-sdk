@@ -6,6 +6,8 @@ namespace LaunchDarkly\Impl\Events;
 
 use LaunchDarkly\LDContext;
 use LaunchDarkly\Types\AttributeReference;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * Internal class that translates analytics events into the format used for sending them to LaunchDarkly.
@@ -23,9 +25,11 @@ class EventSerializer
     private bool $_allAttributesPrivate;
     /** @var AttributeReference[] */
     private array $_privateAttributes;
+    private LoggerInterface $_logger;
 
     public function __construct(array $options)
     {
+        $this->_logger = $options['logger'] ?? new NullLogger();
         $this->_allAttributesPrivate = !!($options['all_attributes_private'] ?? false);
 
         $allParsedPrivate = [];
@@ -103,6 +107,16 @@ class EventSerializer
         foreach ($c->getCustomAttributeNames() as $attr) {
             if (!$this->checkWholeAttributePrivate($attr, $allPrivate, $redacted, $redactAllAttributes)) {
                 $value = $c->get($attr);
+                if (!self::isJsonValue($value, 0)) {
+                    // We cannot redact private attributes reliably in a value that is not a JSON
+                    // type, so we do not send the value.
+                    $this->_logger->warning(
+                        "Context attribute \"$attr\" of kind \"{$c->getKind()}\" contains a value that is not a JSON"
+                        . " type, so the attribute is not included in analytics events. Use only JSON types"
+                        . " (null, bool, int, float, string, array, or stdClass) in context attributes."
+                    );
+                    continue;
+                }
                 $ret[$attr] = self::redactJsonValue(null, $attr, $value, $allPrivate, $redacted);
             }
         }
@@ -127,6 +141,31 @@ class EventSerializer
             }
         }
         return false;
+    }
+
+    /**
+     * Returns false if the value is, or contains, a value that is not a JSON type. The JSON
+     * types are null, bool, int, float, string, array, and stdClass.
+     */
+    private static function isJsonValue(mixed $value, int $depth): bool
+    {
+        if ($depth >= self::MAX_JSON_DEPTH) {
+            // json_encode fails on this value, and the event is not sent. This also stops the
+            // recursion on a value that contains a cycle.
+            return true;
+        }
+        if ($value instanceof \stdClass) {
+            $value = get_object_vars($value);
+        }
+        if (is_array($value)) {
+            foreach ($value as $v) {
+                if (!self::isJsonValue($v, $depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return $value === null || is_scalar($value);
     }
 
     private static function redactJsonValue(?array $parentPath, string $name, mixed $value, array $allPrivate, array &$redactedOut): mixed
