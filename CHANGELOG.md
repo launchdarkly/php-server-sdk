@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.3](https://github.com/launchdarkly/php-server-sdk/compare/6.13.2...6.13.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* Drop context attributes that are not JSON types from analytics events ([#311](https://github.com/launchdarkly/php-server-sdk/issues/311)) ([3e9104b](https://github.com/launchdarkly/php-server-sdk/commit/3e9104b9428c4eec2bfa8dcccd3cc2ada81c1114))
+
 ## [6.13.2](https://github.com/launchdarkly/php-server-sdk/compare/6.13.1...6.13.2) (2026-11-30)
 
 
