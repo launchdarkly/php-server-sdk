@@ -2,6 +2,23 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.2](https://github.com/launchdarkly/php-server-sdk/compare/6.13.1...6.13.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* Escape attribute names that look like references in redactedAttributes ([#309](https://github.com/launchdarkly/php-server-sdk/issues/309)) ([d59cb4b](https://github.com/launchdarkly/php-server-sdk/commit/d59cb4b4c1780b524b665e1b36c3658d05e399bd))
+* Evaluate before and after clauses on timestamps with up to nine fractional digits ([#308](https://github.com/launchdarkly/php-server-sdk/issues/308)) ([a174822](https://github.com/launchdarkly/php-server-sdk/commit/a1748223add49dff5def9d59bdd8ad0f7d3072ec))
+* Redact nested private attributes in associative arrays that have ([1c5dba7](https://github.com/launchdarkly/php-server-sdk/commit/1c5dba7e1e2bbcc40f871d8ebee8e2efa05db21f))
+* Redact nested private attributes when attribute values are `stdClass` objects ([#306](https://github.com/launchdarkly/php-server-sdk/issues/306)) ([1c5dba7](https://github.com/launchdarkly/php-server-sdk/commit/1c5dba7e1e2bbcc40f871d8ebee8e2efa05db21f))
+
+## [6.13.1](https://github.com/launchdarkly/php-server-sdk/compare/6.13.0...6.13.1) (2026-11-20)
+
+
+### Bug Fixes
+
+* Prevent flags and segments with omitted or null optional properties from failing to load ([#300](https://github.com/launchdarkly/php-server-sdk/issues/300)) ([0b5d7fd](https://github.com/launchdarkly/php-server-sdk/commit/0b5d7fdf74f5d4b672d16ce1e62a6d1ad9669e1d))
+
 ## [6.13.0](https://github.com/launchdarkly/php-server-sdk/compare/6.12.1...6.13.0) (2026-11-16)
 
 
