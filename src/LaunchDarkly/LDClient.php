@@ -505,6 +505,10 @@ class LDClient
             $this->_logger->warning("Track called with null/empty user key!");
             return;
         }
+        if (is_float($metricValue) && !is_finite($metricValue)) {
+            $this->_logger->warning("Track called with a non-finite metric value for event \"$eventName\"; event was not recorded");
+            return;
+        }
         $this->_eventProcessor->enqueue($this->_eventFactoryDefault->newCustomEvent($eventName, $context, $data, $metricValue));
 
         if ($this->_hookRunner->hasHooks()) {
