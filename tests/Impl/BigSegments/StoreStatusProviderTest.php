@@ -111,6 +111,66 @@ class StoreStatusProviderTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($secondListener->new->isStale());
         $this->assertEquals(1, $secondListener->callCount);
     }
+
+    public function testAttachingSameListenerTwiceNotifiesItOnce(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        $listener = new SimpleListener();
+        $provider->attach($listener);
+        $provider->attach($listener);
+
+        $provider->updateStatus(new Types\BigSegmentsStoreStatus(true, true));
+        $this->assertEquals(1, $listener->callCount);
+    }
+
+    public function testDetachingListenerThatIsNotAttachedDoesNothing(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        $attached = new SimpleListener();
+        $provider->attach($attached);
+        $provider->detach(new SimpleListener());
+
+        $provider->updateStatus(new Types\BigSegmentsStoreStatus(true, true));
+        $this->assertEquals(1, $attached->callCount);
+    }
+
+    public function testAttachAndDetachDoNotRaiseDeprecations(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        // PHP 8.5 deprecates SplObjectStorage::attach() and detach().
+        $deprecations = [];
+        set_error_handler(function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_DEPRECATED);
+        try {
+            $listener = new SimpleListener();
+            $provider->attach($listener);
+            $provider->detach($listener);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
+    }
 }
 
 class SimpleListener implements BigSegmentStatusListener
