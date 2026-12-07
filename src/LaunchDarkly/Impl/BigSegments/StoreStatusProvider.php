@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace LaunchDarkly\Impl\BigSegments;
 
-use Exception;
 use LaunchDarkly\Subsystems;
 use LaunchDarkly\Types;
 use Psr\Log\LoggerInterface;
 use SplObjectStorage;
+use Throwable;
 
 class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
 {
@@ -84,7 +84,7 @@ class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
         foreach (clone $this->listeners as $listener) {
             try {
                 $listener->statusChanged($old, $new);
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 $this->logger->warning('A big segments status listener threw an exception', ['exception' => $e->getMessage()]);
             }
         }

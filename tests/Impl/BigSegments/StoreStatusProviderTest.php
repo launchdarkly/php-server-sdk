@@ -227,6 +227,35 @@ class StoreStatusProviderTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($expected, $second->changes);
         $this->assertSame($unavailable, $provider->lastStatus());
     }
+
+    public function testErrorInListenerDoesNotStopQueuedStatusChanges(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        $available = new Types\BigSegmentsStoreStatus(true, false);
+        $unavailable = new Types\BigSegmentsStoreStatus(false, false);
+
+        // The first listener queues a second status change, then throws an
+        // Error, which is not an Exception.
+        $first = new RecordingListener(function () use ($provider, $unavailable): void {
+            $provider->updateStatus($unavailable);
+            throw new \Error("test error");
+        });
+        $second = new RecordingListener();
+        $provider->attach($first);
+        $provider->attach($second);
+
+        $provider->updateStatus($available);
+
+        $expected = [[null, $available], [$available, $unavailable]];
+        $this->assertSame($expected, $first->changes);
+        $this->assertSame($expected, $second->changes);
+    }
 }
 
 class SimpleListener implements BigSegmentStatusListener
