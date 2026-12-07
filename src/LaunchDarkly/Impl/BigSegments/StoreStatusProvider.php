@@ -19,6 +19,11 @@ class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
     private $statusFn;
     private ?Types\BigSegmentsStoreStatus $lastStatus;
     private LoggerInterface $logger;
+    /**
+     * @var list<array{?Types\BigSegmentsStoreStatus, Types\BigSegmentsStoreStatus}>
+     */
+    private array $pendingChanges = [];
+    private bool $notifying = false;
 
     /**
      * @param callable(): Types\BigSegmentsStoreStatus $statusFn
@@ -46,11 +51,28 @@ class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
     */
     public function updateStatus(Types\BigSegmentsStoreStatus $status): void
     {
-        if ($this->lastStatus != $status) {
-            $old = $this->lastStatus;
-            $this->lastStatus = $status;
+        if ($this->lastStatus == $status) {
+            return;
+        }
 
-            $this->notify(old: $old, new: $status);
+        $this->pendingChanges[] = [$this->lastStatus, $status];
+        $this->lastStatus = $status;
+
+        // A listener can cause another status update while it runs. That
+        // update only adds to the queue. The outer call delivers each change
+        // to all listeners in order, so no listener gets an older status last.
+        if ($this->notifying) {
+            return;
+        }
+
+        $this->notifying = true;
+        try {
+            while ($this->pendingChanges) {
+                [$old, $new] = array_shift($this->pendingChanges);
+                $this->notify(old: $old, new: $new);
+            }
+        } finally {
+            $this->notifying = false;
         }
     }
 

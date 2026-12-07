@@ -198,6 +198,35 @@ class StoreStatusProviderTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(2, $second->callCount);
         $this->assertEquals(2, $third->callCount);
     }
+
+    public function testStatusChangesDuringNotificationAreDeliveredInOrder(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        $available = new Types\BigSegmentsStoreStatus(true, false);
+        $unavailable = new Types\BigSegmentsStoreStatus(false, false);
+
+        // The first listener causes a second status change while it handles
+        // the first one.
+        $first = new RecordingListener(function () use ($provider, $unavailable): void {
+            $provider->updateStatus($unavailable);
+        });
+        $second = new RecordingListener();
+        $provider->attach($first);
+        $provider->attach($second);
+
+        $provider->updateStatus($available);
+
+        $expected = [[null, $available], [$available, $unavailable]];
+        $this->assertSame($expected, $first->changes);
+        $this->assertSame($expected, $second->changes);
+        $this->assertSame($unavailable, $provider->lastStatus());
+    }
 }
 
 class SimpleListener implements BigSegmentStatusListener
@@ -237,5 +266,33 @@ class SelfDetachingListener implements BigSegmentStatusListener
     {
         $this->callCount++;
         $this->provider->detach($this);
+    }
+}
+
+
+class RecordingListener implements BigSegmentStatusListener
+{
+    /**
+     * @var list<array{?BigSegmentsStoreStatus, BigSegmentsStoreStatus}>
+     */
+    public array $changes = [];
+    /**
+     * @var ?callable(): void
+     */
+    private $onFirstCall;
+
+    public function __construct(?callable $onFirstCall = null)
+    {
+        $this->onFirstCall = $onFirstCall;
+    }
+
+    public function statusChanged(?BigSegmentsStoreStatus $old, BigSegmentsStoreStatus $new): void
+    {
+        $this->changes[] = [$old, $new];
+        if ($this->onFirstCall !== null) {
+            $callback = $this->onFirstCall;
+            $this->onFirstCall = null;
+            $callback();
+        }
     }
 }
