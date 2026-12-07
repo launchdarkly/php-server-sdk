@@ -171,6 +171,33 @@ class StoreStatusProviderTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame([], $deprecations);
     }
+
+    public function testListenerDetachingItselfDoesNotSkipOtherListeners(): void
+    {
+        $provider = new BigSegments\StoreStatusProvider(
+            function (): Types\BigSegmentsStoreStatus {
+                return new Types\BigSegmentsStoreStatus(true, false);
+            },
+            new \Psr\Log\NullLogger()
+        );
+
+        $selfDetaching = new SelfDetachingListener($provider);
+        $second = new SimpleListener();
+        $third = new SimpleListener();
+        $provider->attach($selfDetaching);
+        $provider->attach($second);
+        $provider->attach($third);
+
+        $provider->updateStatus(new Types\BigSegmentsStoreStatus(true, false));
+        $this->assertEquals(1, $selfDetaching->callCount);
+        $this->assertEquals(1, $second->callCount);
+        $this->assertEquals(1, $third->callCount);
+
+        $provider->updateStatus(new Types\BigSegmentsStoreStatus(false, false));
+        $this->assertEquals(1, $selfDetaching->callCount);
+        $this->assertEquals(2, $second->callCount);
+        $this->assertEquals(2, $third->callCount);
+    }
 }
 
 class SimpleListener implements BigSegmentStatusListener
@@ -195,5 +222,20 @@ class ExceptionListener implements BigSegmentStatusListener
     {
         $this->callCount++;
         throw new \Exception("test exception");
+    }
+}
+
+class SelfDetachingListener implements BigSegmentStatusListener
+{
+    public int $callCount = 0;
+
+    public function __construct(private BigSegments\StoreStatusProvider $provider)
+    {
+    }
+
+    public function statusChanged(?BigSegmentsStoreStatus $old, BigSegmentsStoreStatus $new): void
+    {
+        $this->callCount++;
+        $this->provider->detach($this);
     }
 }

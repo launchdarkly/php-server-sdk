@@ -56,8 +56,10 @@ class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
 
     private function notify(?Types\BigSegmentsStoreStatus $old, Types\BigSegmentsStoreStatus $new): void
     {
+        // Iterate over a copy. A listener can detach itself during the loop.
+        // If the loop uses the live storage, that skips the next listener.
         /** @var Subsystems\BigSegmentStatusListener $listener */
-        foreach ($this->listeners as $listener) {
+        foreach (clone $this->listeners as $listener) {
             try {
                 $listener->statusChanged($old, $new);
             } catch (Exception $e) {
