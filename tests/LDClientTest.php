@@ -1013,6 +1013,21 @@ class LDClientTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals($metricValue, $event['metricValue']);
     }
 
+    public function testTrackWithNonFiniteMetricValueDoesNotSendEvent()
+    {
+        $ep = new MockEventProcessor();
+        $client = $this->makeClient(['event_processor' => $ep]);
+        $context = LDContext::create('userkey');
+
+        foreach ([NAN, INF, -INF] as $metricValue) {
+            $client->track('eventkey', $context, null, $metricValue);
+        }
+        $this->assertEquals(0, sizeof($ep->getEvents()));
+
+        $client->track('eventkey', $context, null, 0.0);
+        $this->assertEquals(1, sizeof($ep->getEvents()));
+    }
+
     public function testEventsAreNotPublishedIfSendEventsIsFalse()
     {
         // In order to do this test, we cannot provide a mock object for Event_Processor_,
