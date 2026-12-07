@@ -33,12 +33,12 @@ class StoreStatusProvider implements Subsystems\BigSegmentStatusProvider
 
     public function attach(Subsystems\BigSegmentStatusListener $listener): void
     {
-        $this->listeners->attach($listener);
+        $this->listeners->offsetSet($listener);
     }
 
     public function detach(Subsystems\BigSegmentStatusListener $listener): void
     {
-        $this->listeners->detach($listener);
+        $this->listeners->offsetUnset($listener);
     }
 
     /**
