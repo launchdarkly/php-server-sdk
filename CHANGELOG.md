@@ -2,6 +2,16 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.3](https://github.com/launchdarkly/php-server-sdk/compare/6.13.2...6.13.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* Drop context attributes that are not JSON types from analytics events ([#311](https://github.com/launchdarkly/php-server-sdk/issues/311)) ([3e9104b](https://github.com/launchdarkly/php-server-sdk/commit/3e9104b9428c4eec2bfa8dcccd3cc2ada81c1114))
+* Drop track events with a NaN or infinite metric value ([#315](https://github.com/launchdarkly/php-server-sdk/issues/315)) ([4102c66](https://github.com/launchdarkly/php-server-sdk/commit/4102c66dae0e92fe63875bfa4d267ef30302bdbe))
+* Prevent a Big Segments status listener from missing an update when another listener detaches itself ([#317](https://github.com/launchdarkly/php-server-sdk/issues/317)) ([1761c25](https://github.com/launchdarkly/php-server-sdk/commit/1761c25b4cad52abf57b1d18aee64d7b516d2e23))
+* Prevent PHP 8.5 deprecation warnings when attaching Big Segments status listeners ([#316](https://github.com/launchdarkly/php-server-sdk/issues/316)) ([135907a](https://github.com/launchdarkly/php-server-sdk/commit/135907af6c58c1acc0d0af24e5687facd14f3f44))
+
 ## [6.13.2](https://github.com/launchdarkly/php-server-sdk/compare/6.13.1...6.13.2) (2026-11-30)
 
 
