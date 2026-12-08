@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-            <title>LaunchDarkly PHP SDK 6.13.2</title>
+            <title>LaunchDarkly PHP SDK 6.13.3</title>
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <base href="../">
@@ -24,7 +24,7 @@
     </head>
 <body id="top">
     <header class="phpdocumentor-header phpdocumentor-section">
-    <h1 class="phpdocumentor-title"><a href="" class="phpdocumentor-title__link">LaunchDarkly PHP SDK 6.13.2</a></h1>
+    <h1 class="phpdocumentor-title"><a href="" class="phpdocumentor-title__link">LaunchDarkly PHP SDK 6.13.3</a></h1>
     <input class="phpdocumentor-header__menu-button" type="checkbox" id="menu-button" name="menu-button" />
     <label class="phpdocumentor-header__menu-icon" for="menu-button">
         <i class="fas fa-bars"></i>
@@ -635,7 +635,7 @@ as follows:</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="src/LaunchDarkly/LDContextBuilder.php"><a href="files/src-launchdarkly-ldcontextbuilder.html"><abbr title="src/LaunchDarkly/LDContextBuilder.php">LDContextBuilder.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">276</span>
+    <span class="phpdocumentor-element-found-in__line">281</span>
 
     </aside>
 
@@ -701,7 +701,7 @@ within an attribute.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="src/LaunchDarkly/LDContextBuilder.php"><a href="files/src-launchdarkly-ldcontextbuilder.html"><abbr title="src/LaunchDarkly/LDContextBuilder.php">LDContextBuilder.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">208</span>
+    <span class="phpdocumentor-element-found-in__line">213</span>
 
     </aside>
 
@@ -737,6 +737,10 @@ JSON schema for contexts; any attempt to set an attribute with this name has no
 effect.</p>
 <p>Values that are JSON arrays or objects have special behavior when referenced in
 flag/segment rules.</p>
+<p>Use only JSON types in attribute values: null, bool, int, float, string, array, or
+stdClass. If an attribute value is or contains any other type, such as an object of
+another class, the SDK logs a warning and does not include that attribute in analytics
+events.</p>
 <p>A value of <code class="prettyprint">null</code> is equivalent to removing any current non-default value of the
 attribute. Null is not a valid attribute value in the LaunchDarkly model; any
 expressions in feature flags that reference an attribute with a null value will
@@ -810,7 +814,7 @@ behave as if the attribute did not exist.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="src/LaunchDarkly/LDContextBuilder.php"><a href="files/src-launchdarkly-ldcontextbuilder.html"><abbr title="src/LaunchDarkly/LDContextBuilder.php">LDContextBuilder.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">223</span>
+    <span class="phpdocumentor-element-found-in__line">228</span>
 
     </aside>
 
