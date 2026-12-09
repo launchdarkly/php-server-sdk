@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.4](https://github.com/launchdarkly/php-server-sdk/compare/6.13.3...6.13.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* Treat a timestamp of zero as valid in before and after clauses ([#318](https://github.com/launchdarkly/php-server-sdk/issues/318)) ([acf559a](https://github.com/launchdarkly/php-server-sdk/commit/acf559a92a37ee515799cca17cf40c46d1547fa2))
+
 ## [6.13.3](https://github.com/launchdarkly/php-server-sdk/compare/6.13.2...6.13.3) (2026-12-08)
 
 
