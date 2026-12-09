@@ -107,6 +107,17 @@ class OperatorsTest extends TestCase
         $this->assertFalse(Operators::apply('before', '2020-01-01T00:00:00.123456789Z', '2020-01-01T00:00:00.123Z'));
     }
 
+    public function testDateOperatorsAcceptTheUnixEpochAsEitherOperand()
+    {
+        $this->assertTrue(Operators::apply('before', 0, 1000));
+        $this->assertTrue(Operators::apply('before', '1970-01-01T00:00:00Z', '2020-01-01T00:00:00Z'));
+        $this->assertTrue(Operators::apply('after', 1000, 0));
+        $this->assertTrue(Operators::apply('after', '2020-01-01T00:00:00Z', '1970-01-01T00:00:00Z'));
+        $this->assertFalse(Operators::apply('before', 0, 0));
+        $this->assertFalse(Operators::apply('after', 0, 0));
+        $this->assertFalse(Operators::apply('after', 0, 1000));
+    }
+
     public function testSemVer()
     {
         $this->assertTrue(Operators::apply("semVerEqual", "2.0.0", "2.0.0"));

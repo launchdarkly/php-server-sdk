@@ -82,18 +82,18 @@ class Operators
                     break;
                 case "before":
                     $uTime = self::parseTime($u);
-                    if ($uTime != null) {
+                    if ($uTime !== null) {
                         $cTime = self::parseTime($c);
-                        if ($cTime != null) {
+                        if ($cTime !== null) {
                             return $uTime < $cTime;
                         }
                     }
                     break;
                 case "after":
                     $uTime = self::parseTime($u);
-                    if ($uTime != null) {
+                    if ($uTime !== null) {
                         $cTime = self::parseTime($c);
-                        if ($cTime != null) {
+                        if ($cTime !== null) {
                             return $uTime > $cTime;
                         }
                     }
