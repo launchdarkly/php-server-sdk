@@ -118,6 +118,22 @@ class OperatorsTest extends TestCase
         $this->assertFalse(Operators::apply('after', 0, 1000));
     }
 
+    public function testParseTimeRejectsNonFiniteNumbers()
+    {
+        $this->assertNull(Operators::parseTime(NAN));
+        $this->assertNull(Operators::parseTime(INF));
+        $this->assertNull(Operators::parseTime(-INF));
+        $this->assertSame(1000, Operators::parseTime(1000.9));
+    }
+
+    public function testDateOperatorsDoNotTreatNonFiniteNumbersAsTheUnixEpoch()
+    {
+        $this->assertFalse(Operators::apply('before', NAN, 1000));
+        $this->assertFalse(Operators::apply('before', -INF, 1000));
+        $this->assertFalse(Operators::apply('after', 1000, INF));
+        $this->assertFalse(Operators::apply('after', 1000, NAN));
+    }
+
     public function testSemVer()
     {
         $this->assertTrue(Operators::apply("semVerEqual", "2.0.0", "2.0.0"));

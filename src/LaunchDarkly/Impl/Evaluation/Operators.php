@@ -162,8 +162,13 @@ class Operators
             return Util::dateTimeToUnixMillis($dateTime);
         }
 
-        if (is_numeric($in)) { // check this after is_string, because a numeric string would return true
-            return (int)$in;
+        if (is_int($in)) {
+            return $in;
+        }
+
+        if (is_float($in)) {
+            // A cast to int changes NAN and INF to 0, which is the Unix epoch. Reject them.
+            return is_finite($in) ? (int)$in : null;
         }
 
         if ($in instanceof DateTime) {
