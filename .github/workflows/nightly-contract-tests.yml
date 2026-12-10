@@ -43,15 +43,21 @@ jobs:
       - name: Install dependencies
         run: composer install --no-progress
 
-      - name: Downgrade to lowest versions
-        if: ${{ matrix.use-lowest-dependencies }}
-        run: composer update --prefer-lowest --prefer-stable
-
       # start-contract-test-service-bg backgrounds a chain that also runs
       # build-contract-tests. Build first so the composer install does not race
       # the harness connecting to the service.
       - name: Build contract tests
         run: make build-contract-tests
+
+      # The test service loads its own vendor directory, resolved from
+      # test-service/composer.json, so the downgrade has to happen there; a
+      # downgrade in the repository root would not reach it. The lock file this
+      # writes makes the composer install in start-contract-test-service-bg keep
+      # these versions.
+      - name: Downgrade contract test service to lowest versions
+        if: ${{ matrix.use-lowest-dependencies }}
+        working-directory: test-service
+        run: composer update --prefer-lowest --prefer-stable --no-progress
 
       - name: Start contract test service
         run: make start-contract-test-service-bg
