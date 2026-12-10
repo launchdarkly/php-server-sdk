@@ -1,0 +1,98 @@
+name: Nightly contract tests
+
+# Runs the contract test suite that PR CI runs, with the harness's long-running
+# tests enabled. Those tests are too slow for every pull request.
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # every day at 04:00 UTC
+  workflow_dispatch:
+
+jobs:
+  contract-tests:
+    name: contract tests (PHP ${{ matrix.php-version }}, ${{ matrix.use-lowest-dependencies && 'lowest' || 'latest' }} dependencies)
+    runs-on: ubuntu-latest
+
+    # PR CI runs the contract tests (harness v2 only) in every cell of its
+    # linux-build matrix, so this workflow uses the same matrix. The test service
+    # declares no streaming, retry-conformance or persistent-store capabilities,
+    # so few long-running tests apply to it.
+    #
+    # Every SDK's nightly contract test jobs use the same 180-minute limit. It
+    # leaves headroom for a regression that makes scenarios burn their full
+    # timeouts instead of returning early, while staying well under the 6-hour
+    # default.
+    timeout-minutes: 180
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ["8.2", "8.3", "8.4"]
+        use-lowest-dependencies: [true, false]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php-version }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        run: composer install --no-progress
+
+      - name: Downgrade to lowest versions
+        if: ${{ matrix.use-lowest-dependencies }}
+        run: composer update --prefer-lowest --prefer-stable
+
+      # start-contract-test-service-bg backgrounds a chain that also runs
+      # build-contract-tests. Build first so the composer install does not race
+      # the harness connecting to the service.
+      - name: Build contract tests
+        run: make build-contract-tests
+
+      - name: Start contract test service
+        run: make start-contract-test-service-bg
+
+      - name: Create JUnit output directory
+        run: mkdir -p junit
+
+      # The same two skips as .github/actions/ci; the Makefile explains why they cannot pass.
+      - name: Run contract tests (with long-running tests)
+        uses: launchdarkly/gh-actions/actions/contract-tests@contract-tests/v1
+        with:
+          test_service_port: 8000
+          token: ${{ secrets.GITHUB_TOKEN }}
+          debug_logging: "true"
+          extra_params: "-enable-long-running-tests -skip 'evaluation/parameterized/attribute references/array index is not supported' -skip 'big segments/membership caching/context cache eviction (cache size)' -junit junit/contract-tests-php${{ matrix.php-version }}-${{ matrix.use-lowest-dependencies && 'lowest' || 'latest' }}.xml"
+
+      - name: Upload contract test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contract-test-results-php${{ matrix.php-version }}-${{ matrix.use-lowest-dependencies && 'lowest' || 'latest' }}
+          path: junit/
+          if-no-files-found: warn
+
+      - name: Upload contract test service log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contract-test-service-log-php${{ matrix.php-version }}-${{ matrix.use-lowest-dependencies && 'lowest' || 'latest' }}
+          # The Makefile's TEMP_TEST_OUTPUT.
+          path: /tmp/sse-contract-test-service.log
+          if-no-files-found: warn
+
+  notify-failure:
+    needs: [contract-tests]
+    # Any result other than a clean pass, so a timeout or cancellation also
+    # notifies. failure() alone misses those.
+    if: ${{ always() && needs.contract-tests.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: launchdarkly/gh-actions/actions/notify-workflow-failure@notify-workflow-failure/v0.1.0
+        with:
+          token: ${{ secrets.SLACK_APP_TOKEN }}
+          channel: "#sdks-php"
