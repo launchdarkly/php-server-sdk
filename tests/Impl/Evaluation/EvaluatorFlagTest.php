@@ -257,4 +257,41 @@ class EvaluatorFlagTest extends TestCase
         $detail = new EvaluationDetail(true, 1, EvaluationReason::ruleMatch(0, RULE_ID));
         self::assertEquals($detail, $result->getDetail());
     }
+    public static function missingContextKindProvider(): array
+    {
+        $single = LDContext::create('userkey');
+        $multi = LDContext::createMulti($single, LDContext::create('otherkey', 'other'));
+        return [
+            'single-kind rollout' => [$single, null, null],
+            'multi-kind rollout' => [$multi, null, null],
+            'single-kind experiment' => [$single, 'experiment', 61],
+            'multi-kind experiment' => [$multi, 'experiment', 61],
+        ];
+    }
+
+    /**
+     * @dataProvider missingContextKindProvider
+     */
+    public function testRolloutSkipsZeroWeightVariationsIfContextKindIsMissing(LDContext $context, ?string $kind, ?int $seed)
+    {
+        $rollout = new Rollout(
+            [
+                ModelBuilders::weightedVariation(0, 0),
+                ModelBuilders::weightedVariation(2, 0),
+                ModelBuilders::weightedVariation(1, 100000)
+            ],
+            null,
+            $kind,
+            $seed,
+            'org'
+        );
+        $flag = ModelBuilders::flagBuilder('flagkey')->on(true)->variations('a', 'b', 'c')
+            ->fallthroughRollout($rollout)
+            ->salt('salt')
+            ->build();
+
+        $result = static::$basicEvaluator->evaluate($flag, $context, EvaluatorTestUtil::expectNoPrerequisiteEvals());
+        $detail = new EvaluationDetail('b', 1, EvaluationReason::fallthrough());
+        self::assertEquals($detail, $result->getDetail());
+    }
 }
