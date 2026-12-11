@@ -419,6 +419,8 @@ class Evaluator
         } catch (InvalidAttributeReferenceException $e) {
             return false;
         }
+        // A negative bucket means that the context does not have the rule's context kind. Use a bucket of 0.
+        $bucket = max($bucket, 0.0);
         $weight = $rule->getWeight() / 100000.0;
         return $bucket < $weight;
     }
