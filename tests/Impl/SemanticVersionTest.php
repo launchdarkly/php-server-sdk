@@ -68,6 +68,35 @@ class SemanticVersionTest extends TestCase
         SemanticVersion::parse('2.3.04');
     }
 
+    /**
+     * @dataProvider invalidVersionProvider
+     */
+    public function testInvalidVersionIsNotAllowed(string $input)
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        SemanticVersion::parse($input, true);
+    }
+
+    public static function invalidVersionProvider(): array
+    {
+        return [
+            'trailing newline' => ["1.2.3\n"],
+            'trailing newline after prerelease' => ["1.2.3-beta\n"],
+            'trailing newline after build' => ["1.2.3+build\n"],
+            'trailing newline in loose mode' => ["1.2\n"],
+            'non-ASCII digits' => ["\u{0661}.\u{0662}.\u{0663}"],
+            'major above int range' => ["9223372036854775808.0.0"],
+            'minor above int range' => ["1.9223372036854775808.0"],
+            'patch above int range' => ["1.0.9223372036854775808"],
+            'major far above int range' => ["99999999999999999999999.0.0"],
+        ];
+    }
+
+    public function testComponentAtIntMaxIsAllowed()
+    {
+        $this->assertEquals(PHP_INT_MAX, SemanticVersion::parse('9223372036854775807.0.0')->major);
+    }
+
     public function testZeroByItselfIsAllowed()
     {
         $sv = SemanticVersion::parse('0.3.4');

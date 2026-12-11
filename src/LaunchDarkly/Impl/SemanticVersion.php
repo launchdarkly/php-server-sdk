@@ -17,7 +17,7 @@ namespace LaunchDarkly\Impl;
  */
 class SemanticVersion
 {
-    private const REGEX = '/^(?<major>0|[1-9]\d*)(\.(?<minor>0|[1-9]\d*))?(\.(?<patch>0|[1-9]\d*))?(\-(?<prerel>[0-9A-Za-z\-\.]+))?(\+(?<build>[0-9A-Za-z\-\.]+))?$/';
+    private const REGEX = '/^(?<major>0|[1-9]\d*)(\.(?<minor>0|[1-9]\d*))?(\.(?<patch>0|[1-9]\d*))?(\-(?<prerel>[0-9A-Za-z\-\.]+))?(\+(?<build>[0-9A-Za-z\-\.]+))?$/D';
 
     public int $major;
     public int $minor;
@@ -50,15 +50,33 @@ class SemanticVersion
         if (!preg_match(self::REGEX, $input, $matches)) {
             throw new \InvalidArgumentException("not a valid semantic version");
         }
-        $major = intval($matches['major']);
+        $major = self::parseComponent($matches['major']);
         if (!$loose && (!array_key_exists('minor', $matches) || !array_key_exists('patch', $matches))) {
             throw new \InvalidArgumentException("not a valid semantic version: minor and patch versions are required");
         }
-        $minor = array_key_exists('minor', $matches) ? intval($matches['minor']) : 0;
-        $patch = array_key_exists('patch', $matches) ? intval($matches['patch']) : 0;
+        $minor = array_key_exists('minor', $matches) ? self::parseComponent($matches['minor']) : 0;
+        $patch = array_key_exists('patch', $matches) ? self::parseComponent($matches['patch']) : 0;
         $prerelease = array_key_exists('prerel', $matches) ? $matches['prerel'] : '';
         $build = array_key_exists('build', $matches) ? $matches['build'] : '';
         return new SemanticVersion($major, $minor, $patch, $prerelease, $build);
+    }
+
+    /**
+     * Converts a numeric version component to an int. A component that is larger than
+     * PHP_INT_MAX makes the version invalid.
+     * @throws \InvalidArgumentException if the component is out of range
+     */
+    private static function parseComponent(string $s): int
+    {
+        // preg_match gives an empty string for a skipped optional group when a later group matches.
+        if ($s === '') {
+            return 0;
+        }
+        $n = intval($s);
+        if (strval($n) !== $s) {
+            throw new \InvalidArgumentException("not a valid semantic version: version component out of range");
+        }
+        return $n;
     }
 
     /**
