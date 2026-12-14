@@ -107,6 +107,21 @@ class EvaluatorSegmentTest extends TestCase
         $this->assertFalse(self::segmentMatchesContext($segment, $defaultContext));
     }
 
+    public function testMatchingRuleWithZeroRolloutAndMissingRolloutContextKind()
+    {
+        global $defaultContext;
+        $segment = ModelBuilders::segmentBuilder('test')
+            ->rule(
+                ModelBuilders::segmentRuleBuilder()
+                    ->clause(ModelBuilders::clauseMatchingContext($defaultContext))
+                    ->weight(0)
+                    ->rolloutContextKind('org')
+                    ->build()
+            )
+            ->build();
+        $this->assertFalse(self::segmentMatchesContext($segment, $defaultContext));
+    }
+
     public function testRolloutCalculationCanBucketByKey()
     {
         $context = LDContext::builder('userkey')->name('Bob')->build();

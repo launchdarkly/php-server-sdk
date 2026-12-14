@@ -44,9 +44,10 @@ class EvaluatorBucketing
             $_salt,
             $rollout->getSeed()
         );
+        // getBucketValueForContext returns a negative value if the context does not have the rollout's
+        // context kind. In that case, the bucket value is 0 and the "in experiment" state is false.
         $experiment = $rollout->isExperiment() && $bucket >= 0;
-        // getBucketValueForContext returns a negative value if the context didn't exist, in which case we
-        // still end up returning the first bucket, but we will force the "in experiment" state to be false.
+        $bucket = max($bucket, 0.0);
 
         $sum = 0.0;
         foreach ($variations as $wv) {
