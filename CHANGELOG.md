@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.5](https://github.com/launchdarkly/php-server-sdk/compare/6.13.4...6.13.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* Serve the first non-zero-weight variation when a context lacks the rollout's context kind ([#321](https://github.com/launchdarkly/php-server-sdk/issues/321)) ([caaf90b](https://github.com/launchdarkly/php-server-sdk/commit/caaf90b047f7654ef61bb39923075d8d8268dadd))
+
 ## [6.13.4](https://github.com/launchdarkly/php-server-sdk/compare/6.13.3...6.13.4) (2026-12-09)
 
 
