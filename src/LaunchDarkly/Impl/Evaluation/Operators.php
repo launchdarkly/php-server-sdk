@@ -136,16 +136,36 @@ class Operators
     }
 
     /**
+     * Parses a timestamp in the given format. Returns null if the date or time is not valid.
+     *
+     * DateTime::createFromFormat moves a day past the end of the month into the next month.
+     * For example, it reads 2021-02-31 as 2021-03-03. It records a warning when it does this,
+     * so a parse with a warning is a failure.
+     */
+    private static function parseRFC3339(string $format, string $in): ?DateTime
+    {
+        $dateTime = DateTime::createFromFormat($format, $in);
+        if ($dateTime === false) {
+            return null;
+        }
+        $errors = DateTime::getLastErrors();
+        if ($errors !== false && $errors['warning_count'] > 0) {
+            return null;
+        }
+        return $dateTime;
+    }
+
+    /**
      * @param mixed $in
      * @return ?int
      */
     public static function parseTime(mixed $in): ?int
     {
         if (is_string($in)) {
-            $dateTime = DateTime::createFromFormat(DateTimeInterface::RFC3339_EXTENDED, $in);
+            $dateTime = self::parseRFC3339(DateTimeInterface::RFC3339_EXTENDED, $in);
             if ($dateTime == null) {
                 // try the same format but without fractional seconds
-                $dateTime = DateTime::createFromFormat(DateTimeInterface::RFC3339, $in);
+                $dateTime = self::parseRFC3339(DateTimeInterface::RFC3339, $in);
             }
             if ($dateTime == null) {
                 // LaunchDarkly accepts up to nine fractional digits. The formats above take at most
@@ -153,7 +173,7 @@ class Operators
                 // A fraction with more than nine digits stays unchanged, so the parse fails.
                 $truncated = preg_replace('/(:\d{2}\.\d{6})\d{1,3}(?!\d)/', '$1', $in, 1);
                 if (is_string($truncated)) {
-                    $dateTime = DateTime::createFromFormat(self::RFC3339, $truncated);
+                    $dateTime = self::parseRFC3339(self::RFC3339, $truncated);
                 }
             }
             if ($dateTime == null) {

@@ -118,6 +118,42 @@ class OperatorsTest extends TestCase
         $this->assertFalse(Operators::apply('after', 0, 1000));
     }
 
+    /**
+     * @testWith ["2021-02-29T00:00:00Z"]
+     *           ["2020-02-30T00:00:00Z"]
+     *           ["2020-02-31T00:00:00Z"]
+     *           ["2020-04-31T00:00:00Z"]
+     *           ["2020-06-31T00:00:00Z"]
+     *           ["2020-09-31T00:00:00Z"]
+     *           ["2020-11-31T00:00:00Z"]
+     *           ["1900-02-29T00:00:00Z"]
+     *           ["2100-02-29T00:00:00Z"]
+     *           ["2020-04-31T00:00:00+01:00"]
+     *           ["2020-04-31T00:00:00.000-07:00"]
+     *           ["2020-04-31T00:00:00.123456789Z"]
+     */
+    public function testParseTimeRejectsImpossibleCalendarDates(string $in)
+    {
+        $this->assertNull(Operators::parseTime($in));
+        $this->assertFalse(Operators::apply('before', $in, '2200-01-01T00:00:00Z'));
+        $this->assertFalse(Operators::apply('after', $in, '1800-01-01T00:00:00Z'));
+        $this->assertFalse(Operators::apply('before', '1800-01-01T00:00:00Z', $in));
+        $this->assertFalse(Operators::apply('after', '2200-01-01T00:00:00Z', $in));
+    }
+
+    /**
+     * @testWith ["2020-02-29T00:00:00Z", 1582934400000]
+     *           ["2000-02-29T00:00:00Z", 951782400000]
+     *           ["2020-01-31T00:00:00Z", 1580428800000]
+     *           ["2020-04-30T00:00:00Z", 1588204800000]
+     *           ["2020-12-31T00:00:00Z", 1609372800000]
+     *           ["2020-04-30T00:00:00.000-07:00", 1588230000000]
+     */
+    public function testParseTimeAcceptsValidMonthEndDates(string $in, int $expected)
+    {
+        $this->assertSame($expected, Operators::parseTime($in));
+    }
+
     public function testParseTimeRejectsNonFiniteNumbers()
     {
         $this->assertNull(Operators::parseTime(NAN));
