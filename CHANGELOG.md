@@ -243,7 +243,7 @@ All notable changes to the LaunchDarkly PHP SDK will be documented in this file.
 ## [6.0.0] - 2023-10-23
 The latest version of this SDK supports the ability to manage migrations or modernizations, using migration flags. You might use this functionality if you are optimizing queries, upgrading to new tech stacks, migrating from one database to another, or other similar technology changes. Migration flags are part of LaunchDarkly's Early Access Program. This feature is available to all LaunchDarkly customers but may undergo additional changes before it is finalized.
 
-For detailed information about this version, refer to the list below. For information on how to upgrade from the previous version, read the [migration guide](https://docs.launchdarkly.com/sdk/server-side/php/migration-5-to-6).
+For detailed information about this version, refer to the list below. For information on how to upgrade from the previous version, read the [migration guide](https://launchdarkly.com/docs/sdk/server-side/php/migration-5-to-6?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog).
 
 ### Added:
 - A new `Migrator` type which provides an out-of-the-box configurable migration framework.
@@ -251,7 +251,7 @@ For detailed information about this version, refer to the list below. For inform
 
 ### Removed:
 - PHP 8.0 support was removed.
-- The legacy user format for contexts is no longer supported.  To learn more, read the [Contexts documentation](https://docs.launchdarkly.com/guides/flags/intro-contexts).
+- The legacy user format for contexts is no longer supported.  To learn more, read the [Contexts documentation](https://launchdarkly.com/docs/home/flags/contexts/intro?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog).
 - Methods which originally took an `LDContext` or an `LDUser` now only accept an `LDContext`.
 - Previously deprecated test data flag builder methods `variationForAllUsers`, `valueForAllUsers`, and `clearUserTargets` have been removed.
 
@@ -278,7 +278,7 @@ The latest version of this SDK supports LaunchDarkly's new custom contexts featu
 For detailed information about this version, please refer to the list below. For information on how to upgrade from the previous version, please read the [migration guide](https://docs.launchdarkly.com/sdk/server-side/php/migration-4-to-5).
 
 ### Added:
-- The type `LDContext` defines the new "context" model. "Contexts" are a replacement for the earlier concept of "users"; they can be populated with attributes in more or less the same way as before, but they also support new behaviors. To learn more, read [the documentation](https://docs.launchdarkly.com/home/contexts).
+- The type `LDContext` defines the new "context" model. "Contexts" are a replacement for the earlier concept of "users"; they can be populated with attributes in more or less the same way as before, but they also support new behaviors. To learn more, read [the documentation](https://launchdarkly.com/docs/home/flags/contexts?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog).
 - For all SDK methods that took an `LDUser` parameter, the parameter type can now be either `LDUser` or `LDContext`. The SDK still supports `LDUser` for now, but `LDContext` is the preferred model and `LDUser` may be removed in a future version.
 
 ### Changed _(breaking changes from 4.x)_:
@@ -290,12 +290,12 @@ For detailed information about this version, please refer to the list below. For
 - The minimum PHP version is now 8.0.
 
 ### Changed (behavioral changes):
-- The SDK is now more strictly compliant with the LaunchDarkly specification for date and semantic version values. This means that some values that might have been accepted in the past, which other SDKs would not accept, are now correctly considered invalid. Please review the LaunchDarkly documentation on [Using date/time and semantic version operators](https://docs.launchdarkly.com/sdk/concepts/flag-types/?q=representing+date+time+values#using-datetime-and-semantic-version-operators).
+- The SDK is now more strictly compliant with the LaunchDarkly specification for date and semantic version values. This means that some values that might have been accepted in the past, which other SDKs would not accept, are now correctly considered invalid. Please review the LaunchDarkly documentation on [Using date/time and semantic version operators](https://launchdarkly.com/docs/sdk/concepts/flag-types?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog#using-datetime-and-semantic-version-operators).
 - Analytics event data now uses a new JSON schema due to differences between the context model and the old user model.
 
 ### Fixed:
-- Fixed a bug in the parsing of string values in feature flags and user attributes when they were referenced with date/time operators in a targeting rule. As described in [LaunchDarkly documentation](https://docs.launchdarkly.com/sdk/concepts/flag-types#representing-datetime-values), such values must use the RFC3339 date/time format; the SDK was also accepting strings in other formats (for instance, ones that did not have a time or a time zone), which would cause undefined behavior inconsistent with evaluations done by other LaunchDarkly services. This fix ensures that all targeting rules that reference an invalid date/time value are a non-match, and does not affect how the SDK treats values that are in the correct format.
-- The SDK was allowing numeric values to be treated as semantic versions in targeting rules. It now correctly only allows strings, as described in [LaunchDarkly documentation](https://docs.launchdarkly.com/sdk/concepts/flag-types#using-semantic-versions).
+- Fixed a bug in the parsing of string values in feature flags and user attributes when they were referenced with date/time operators in a targeting rule. As described in [LaunchDarkly documentation](https://launchdarkly.com/docs/sdk/concepts/flag-types?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog#representing-datetime-values), such values must use the RFC3339 date/time format; the SDK was also accepting strings in other formats (for instance, ones that did not have a time or a time zone), which would cause undefined behavior inconsistent with evaluations done by other LaunchDarkly services. This fix ensures that all targeting rules that reference an invalid date/time value are a non-match, and does not affect how the SDK treats values that are in the correct format.
+- The SDK was allowing numeric values to be treated as semantic versions in targeting rules. It now correctly only allows strings, as described in [LaunchDarkly documentation](https://launchdarkly.com/docs/sdk/concepts/flag-types?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog#using-semantic-versions).
 
 ### Removed:
 - Removed all types, fields, and methods that were deprecated as of the most recent 4.x release.
@@ -341,9 +341,9 @@ For detailed information about this version, please refer to the list below. For
 ## [4.0.0] - 2021-08-06
 This major version release is for updating PHP compatibility, simplifying the SDK&#39;s dependencies, and removing deprecated names.
 
-Except for the dependency changes described below which may require minor changes in your build, usage of the SDK has not changed in this release. For more details about changes that may be necessary, see the [3.x to 4.0 migration guide](https://docs.launchdarkly.com/sdk/server-side/php/migration-3-to-4).
+Except for the dependency changes described below which may require minor changes in your build, usage of the SDK has not changed in this release. For more details about changes that may be necessary, see the [3.x to 4.0 migration guide](https://launchdarkly.com/docs/sdk/server-side/php/migration-3-to-4?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog).
 
-Dropping support for obsolete PHP versions makes it easier to maintain the SDK and keep its dependencies up to date. See LaunchDarkly&#39;s [End of Life Policy](https://launchdarkly.com/policies/end-of-life-policy/) regarding platform version support.
+Dropping support for obsolete PHP versions makes it easier to maintain the SDK and keep its dependencies up to date. See LaunchDarkly&#39;s [End of Life Policy](https://launchdarkly.com/policies/end-of-life-policy/?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog) regarding platform version support.
 
 Simplifying dependencies by moving optional integration features into separate packages reduces the size of the SDK bundle, as well as reducing potential compatibility problems and vulnerabilities.
 
@@ -444,7 +444,7 @@ The package name will also change. In the 3.5.3 release, it is still `launchdark
 
 ## [3.5.0] - 2019-01-30
 ### Added:
-- It is now possible to use Consul or DynamoDB as a data store with `ld-relay`, similar to the existing Redis integration. See `LaunchDarkly\Integrations\Consul` and `LaunchDarkly\Integrations\DynamoDb`, and the reference guide [Persistent data stores](https://docs.launchdarkly.com/sdk/concepts/data-stores).
+- It is now possible to use Consul or DynamoDB as a data store with `ld-relay`, similar to the existing Redis integration. See `LaunchDarkly\Integrations\Consul` and `LaunchDarkly\Integrations\DynamoDb`, and the reference guide [Persistent data stores](https://launchdarkly.com/docs/sdk/concepts/data-stores?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog).
 - When using the Redis integration, you can specify a Redis connection timeout different from the default of 5 seconds by setting the option `redis_timeout` to the desired number of seconds. (Thanks, [jjozefowicz](https://github.com/launchdarkly/php-client/pull/113)!)
 - It is now possible to inject feature flags into the client from local JSON files, replacing the normal LaunchDarkly connection. This would typically be for testing purposes. See `LaunchDarkly\Integrations\Files`.
 - The `allFlagsState` method now accepts a new option, `detailsOnlyForTrackedFlags`, which reduces the size of the JSON representation of the flag state by omitting some metadata. Specifically, it omits any data that is normally used for generating detailed evaluation events if a flag does not have event tracking or debugging turned on.
@@ -502,7 +502,7 @@ The package name will also change. In the 3.5.3 release, it is still `launchdark
 
 ## [2.4.0] - 2018-01-04
 ### Added
-- Support for [private user attributes](https://docs.launchdarkly.com/home/users/attributes#creating-private-user-attributes).
+- Support for [private user attributes](https://launchdarkly.com/docs/home/flags/context-attributes?utm_source=github&utm_medium=sdk_changelog&utm_campaign=devrel&utm_term=php_server_sdk&utm_content=php_server_sdk_changelog#creating-private-user-attributes).
 
 ### Changed
 - Stop retrying HTTP requests if the API key has been invalidated.
