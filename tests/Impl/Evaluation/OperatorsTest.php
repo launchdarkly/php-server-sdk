@@ -68,6 +68,12 @@ class OperatorsTest extends TestCase
         $this->assertTrue(Operators::apply('matches', 'a\/b', '^a\\\\\/b$'));
     }
 
+    public function testMatchesWithQuotedSlashes()
+    {
+        $this->assertTrue(Operators::apply('matches', 'a/b', '^\Qa/b\E$'));
+        $this->assertFalse(Operators::apply('matches', 'a\/b', '^\Qa/b\E$'));
+    }
+
     public function testParseTime()
     {
         $this->assertEquals(0, Operators::parseTime(0));

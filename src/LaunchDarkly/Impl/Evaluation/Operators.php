@@ -51,8 +51,9 @@ class Operators
                     break;
                 case "matches":
                     if (is_string($u) && is_string($c)) {
-                        $pattern = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\\/', $c);
-                        return is_string($pattern) && preg_match("/$pattern/", $u) === 1;
+                        // A control character as delimiter leaves the pattern untouched: bracket
+                        // or slash delimiters would require it to be rewritten.
+                        return preg_match("\x01$c\x01", $u) === 1;
                     }
                     break;
                 case "contains":
