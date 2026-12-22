@@ -52,6 +52,49 @@ class OperatorsTest extends TestCase
         $this->assertTrue(Operators::apply("matches", "darn", "(\\W|^)(baloney|darn|drat|fooey|gosh\\sdarnit|heck)(\\W|$)"));
     }
 
+    public function testMatchesWithParenthesesInCharacterClasses()
+    {
+        $this->assertTrue(Operators::apply('matches', 'Mozilla(X11)', 'Mozilla\([^)]+\)'));
+        $this->assertFalse(Operators::apply('matches', 'Mozilla()', 'Mozilla\([^)]+\)'));
+        $this->assertTrue(Operators::apply('matches', '(a', '^[(]a'));
+        $this->assertTrue(Operators::apply('matches', 'a)', '^a[)]$'));
+    }
+
+    public function testMatchesWithSlashes()
+    {
+        $this->assertTrue(Operators::apply('matches', 'https://example.com/foo', '^https://example\.com/foo$'));
+        $this->assertTrue(Operators::apply('matches', 'https://example.com/foo', '^https:\/\/example\.com\/foo$'));
+        $this->assertTrue(Operators::apply('matches', 'a\/b', '^a\\\\/b$'));
+        $this->assertTrue(Operators::apply('matches', 'a\/b', '^a\\\\\/b$'));
+    }
+
+    public function testMatchesWithQuotedSlashes()
+    {
+        $this->assertTrue(Operators::apply('matches', 'a/b', '^\Qa/b\E$'));
+        $this->assertFalse(Operators::apply('matches', 'a\/b', '^\Qa/b\E$'));
+    }
+
+    public function testMatchesWithQuotedParentheses()
+    {
+        $this->assertTrue(Operators::apply('matches', '(', '^\Q(\E$'));
+        $this->assertTrue(Operators::apply('matches', ')', '^\Q)\E$'));
+    }
+
+    public function testMatchesWithInvalidPatternReturnsFalse()
+    {
+        $this->assertFalse(@Operators::apply('matches', '(', '('));
+        $this->assertFalse(@Operators::apply('matches', '[', '['));
+        $this->assertFalse(@Operators::apply('matches', 'a\\', 'a\\'));
+    }
+
+    public function testMatchesWithRawDelimiterByteReturnsFalse()
+    {
+        // The pattern delimiter is a raw 0x01 byte, so a pattern that contains one does not compile.
+        $this->assertFalse(@Operators::apply('matches', "a\x01b", "a\x01b"));
+        // The escape sequence \x01 is not the raw byte, so it still matches.
+        $this->assertTrue(Operators::apply('matches', "a\x01b", 'a\x01b'));
+    }
+
     public function testParseTime()
     {
         $this->assertEquals(0, Operators::parseTime(0));

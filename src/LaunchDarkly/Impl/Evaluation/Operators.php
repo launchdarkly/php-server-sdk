@@ -24,6 +24,15 @@ class Operators
     /** @var string */
     const VERSION_NUMBERS_REGEX = '/^\\d+(\\.\\d+)?(\\.\\d+)?/';
 
+    /**
+     * PCRE delimiter for the "matches" operator. A control character lets the pattern go to
+     * PCRE unchanged. "/" or "(" would need escaping, which fails inside \Q...\E. A pattern
+     * that contains a raw 0x01 byte never matches.
+     *
+     * @var string
+     */
+    private const MATCHES_DELIMITER = "\x01";
+
     public static function apply(?string $op, mixed $u, mixed $c): bool
     {
         try {
@@ -51,8 +60,8 @@ class Operators
                     break;
                 case "matches":
                     if (is_string($u) && is_string($c)) {
-                        //PHP can do subpatterns, but everything needs to be wrapped in an outer ():
-                        return preg_match("($c)", $u) === 1;
+                        $d = self::MATCHES_DELIMITER;
+                        return preg_match($d . $c . $d, $u) === 1;
                     }
                     break;
                 case "contains":
