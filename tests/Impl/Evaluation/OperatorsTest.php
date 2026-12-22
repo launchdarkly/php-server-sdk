@@ -52,6 +52,22 @@ class OperatorsTest extends TestCase
         $this->assertTrue(Operators::apply("matches", "darn", "(\\W|^)(baloney|darn|drat|fooey|gosh\\sdarnit|heck)(\\W|$)"));
     }
 
+    public function testMatchesWithParenthesesInCharacterClasses()
+    {
+        $this->assertTrue(Operators::apply('matches', 'Mozilla(X11)', 'Mozilla\([^)]+\)'));
+        $this->assertFalse(Operators::apply('matches', 'Mozilla()', 'Mozilla\([^)]+\)'));
+        $this->assertTrue(Operators::apply('matches', '(a', '^[(]a'));
+        $this->assertTrue(Operators::apply('matches', 'a)', '^a[)]$'));
+    }
+
+    public function testMatchesWithSlashes()
+    {
+        $this->assertTrue(Operators::apply('matches', 'https://example.com/foo', '^https://example\.com/foo$'));
+        $this->assertTrue(Operators::apply('matches', 'https://example.com/foo', '^https:\/\/example\.com\/foo$'));
+        $this->assertTrue(Operators::apply('matches', 'a\/b', '^a\\\\/b$'));
+        $this->assertTrue(Operators::apply('matches', 'a\/b', '^a\\\\\/b$'));
+    }
+
     public function testParseTime()
     {
         $this->assertEquals(0, Operators::parseTime(0));

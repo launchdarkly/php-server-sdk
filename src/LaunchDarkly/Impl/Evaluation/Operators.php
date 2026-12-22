@@ -51,8 +51,8 @@ class Operators
                     break;
                 case "matches":
                     if (is_string($u) && is_string($c)) {
-                        //PHP can do subpatterns, but everything needs to be wrapped in an outer ():
-                        return preg_match("($c)", $u) === 1;
+                        $pattern = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\\/', $c);
+                        return is_string($pattern) && preg_match("/$pattern/", $u) === 1;
                     }
                     break;
                 case "contains":
