@@ -78,12 +78,12 @@ class SemanticVersion
         if ($this->patch != $other->patch) {
             return ($this->patch < $other->patch) ? -1 : 1;
         }
-        if ($this->prerelease != $other->prerelease) {
+        if ($this->prerelease !== $other->prerelease) {
             // *no* prerelease component always has a higher precedence than *any* prerelease component
-            if ($this->prerelease == '') {
+            if ($this->prerelease === '') {
                 return 1;
             }
-            if ($other->prerelease == '') {
+            if ($other->prerelease === '') {
                 return -1;
             }
             return self::compareIdentifiers(explode('.', $this->prerelease), explode('.', $other->prerelease));
@@ -113,8 +113,8 @@ class SemanticVersion
             $v2 = $ids2[$i];
             // each sub-identifier is compared numerically if both are numeric; if both are non-numeric,
             // they're compared as strings; otherwise, the numeric one is the lesser one
-            $isNum1 = is_numeric($v1);
-            $isNum2 = is_numeric($v2);
+            $isNum1 = ctype_digit($v1);
+            $isNum2 = ctype_digit($v2);
             if ($isNum1 && $isNum2) {
                 $n1 = intval($v1);
                 $n2 = intval($v2);
@@ -123,7 +123,7 @@ class SemanticVersion
                 if ($isNum1 || $isNum2) {
                     $d = $isNum1 ? -1 : 1;
                 } else {
-                    $d = ($v1 == $v2) ? 0 : (($v1 < $v2) ? -1 : 1);
+                    $d = strcmp($v1, $v2) <=> 0;
                 }
             }
             if ($d != 0) {

@@ -225,4 +225,51 @@ class SemanticVersionTest extends TestCase
         $this->assertEquals(0, $sv1->comparePrecedence($sv2));
         $this->assertEquals(0, $sv2->comparePrecedence($sv1));
     }
+
+    public function testPrereleaseComparisonDoesNotUseLooseNumericCoercion()
+    {
+        $sv1 = SemanticVersion::parse('1.0.0-1.1');
+        $sv2 = SemanticVersion::parse('1.0.0-1.10');
+        $this->assertEquals(-1, $sv1->comparePrecedence($sv2));
+        $this->assertEquals(1, $sv2->comparePrecedence($sv1));
+
+        $sv3 = SemanticVersion::parse('1.0.0-0e12345');
+        $sv4 = SemanticVersion::parse('1.0.0-0e99999');
+        $this->assertEquals(-1, $sv3->comparePrecedence($sv4));
+        $this->assertEquals(1, $sv4->comparePrecedence($sv3));
+
+        $sv5 = SemanticVersion::parse('1.0.0-10');
+        $sv6 = SemanticVersion::parse('1.0.0-1e1');
+        $this->assertEquals(-1, $sv5->comparePrecedence($sv6));
+        $this->assertEquals(1, $sv6->comparePrecedence($sv5));
+
+        $sv7 = SemanticVersion::parse('1.0.0-1');
+        $sv8 = SemanticVersion::parse('1.0.0--1');
+        $this->assertEquals(-1, $sv7->comparePrecedence($sv8));
+        $this->assertEquals(1, $sv8->comparePrecedence($sv7));
+    }
+
+    public function testPrecedenceFollowsSemVerSpecExample()
+    {
+        // This is the precedence example from the SemVer 2.0.0 specification, in ascending order.
+        $versions = [
+            '1.0.0-alpha',
+            '1.0.0-alpha.1',
+            '1.0.0-alpha.beta',
+            '1.0.0-beta',
+            '1.0.0-beta.2',
+            '1.0.0-beta.11',
+            '1.0.0-rc.1',
+            '1.0.0',
+        ];
+        foreach ($versions as $i => $v1) {
+            foreach ($versions as $j => $v2) {
+                $this->assertEquals(
+                    $i <=> $j,
+                    SemanticVersion::parse($v1)->comparePrecedence(SemanticVersion::parse($v2)),
+                    "comparing $v1 to $v2"
+                );
+            }
+        }
+    }
 }
