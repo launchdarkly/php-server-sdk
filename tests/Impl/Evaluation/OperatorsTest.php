@@ -74,6 +74,27 @@ class OperatorsTest extends TestCase
         $this->assertFalse(Operators::apply('matches', 'a\/b', '^\Qa/b\E$'));
     }
 
+    public function testMatchesWithQuotedParentheses()
+    {
+        $this->assertTrue(Operators::apply('matches', '(', '^\Q(\E$'));
+        $this->assertTrue(Operators::apply('matches', ')', '^\Q)\E$'));
+    }
+
+    public function testMatchesWithInvalidPatternReturnsFalse()
+    {
+        $this->assertFalse(@Operators::apply('matches', '(', '('));
+        $this->assertFalse(@Operators::apply('matches', '[', '['));
+        $this->assertFalse(@Operators::apply('matches', 'a\\', 'a\\'));
+    }
+
+    public function testMatchesWithRawDelimiterByteReturnsFalse()
+    {
+        // The pattern delimiter is a raw 0x01 byte, so a pattern that contains one does not compile.
+        $this->assertFalse(@Operators::apply('matches', "a\x01b", "a\x01b"));
+        // The escape sequence \x01 is not the raw byte, so it still matches.
+        $this->assertTrue(Operators::apply('matches', "a\x01b", 'a\x01b'));
+    }
+
     public function testParseTime()
     {
         $this->assertEquals(0, Operators::parseTime(0));
