@@ -25,13 +25,9 @@ class Operators
     const VERSION_NUMBERS_REGEX = '/^\\d+(\\.\\d+)?(\\.\\d+)?/';
 
     /**
-     * The PCRE delimiter for the "matches" operator.
-     *
-     * PHP requires a delimiter around each pattern. A pattern from flag data can contain
-     * "/" or brackets. A delimiter of "/" or "(" would make it necessary to rewrite the
-     * pattern, and escaping is not reliable inside \Q...\E. This control character does
-     * not occur in realistic patterns, so the pattern goes to PCRE unchanged. A pattern
-     * that contains a raw 0x01 byte does not compile, and the clause does not match.
+     * PCRE delimiter for the "matches" operator. A control character lets the pattern go to
+     * PCRE unchanged. "/" or "(" would need escaping, which fails inside \Q...\E. A pattern
+     * that contains a raw 0x01 byte never matches.
      *
      * @var string
      */
