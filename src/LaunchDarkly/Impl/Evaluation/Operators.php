@@ -24,6 +24,19 @@ class Operators
     /** @var string */
     const VERSION_NUMBERS_REGEX = '/^\\d+(\\.\\d+)?(\\.\\d+)?/';
 
+    /**
+     * The PCRE delimiter for the "matches" operator.
+     *
+     * PHP requires a delimiter around each pattern. A pattern from flag data can contain
+     * "/" or brackets. A delimiter of "/" or "(" would make it necessary to rewrite the
+     * pattern, and escaping is not reliable inside \Q...\E. This control character does
+     * not occur in realistic patterns, so the pattern goes to PCRE unchanged. A pattern
+     * that contains a raw 0x01 byte does not compile, and the clause does not match.
+     *
+     * @var string
+     */
+    private const MATCHES_DELIMITER = "\x01";
+
     public static function apply(?string $op, mixed $u, mixed $c): bool
     {
         try {
@@ -51,9 +64,8 @@ class Operators
                     break;
                 case "matches":
                     if (is_string($u) && is_string($c)) {
-                        // A control character as delimiter leaves the pattern untouched: bracket
-                        // or slash delimiters would require it to be rewritten.
-                        return preg_match("\x01$c\x01", $u) === 1;
+                        $d = self::MATCHES_DELIMITER;
+                        return preg_match($d . $c . $d, $u) === 1;
                     }
                     break;
                 case "contains":
