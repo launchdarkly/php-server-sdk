@@ -2,6 +2,15 @@
 
 All notable changes to the LaunchDarkly PHP SDK will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [6.13.5](https://github.com/launchdarkly/php-server-sdk/compare/6.13.4...6.13.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* avoid loose numeric comparison in SemanticVersion prerelease precedence ([#327](https://github.com/launchdarkly/php-server-sdk/issues/327)) ([62d9e27](https://github.com/launchdarkly/php-server-sdk/commit/62d9e270fa54f62ea472562d7bace656c2790d1f))
+* Serve the first non-zero-weight variation when a context lacks the rollout's context kind ([#321](https://github.com/launchdarkly/php-server-sdk/issues/321)) ([caaf90b](https://github.com/launchdarkly/php-server-sdk/commit/caaf90b047f7654ef61bb39923075d8d8268dadd))
+* Use non-bracket regex delimiter in matches operator ([#326](https://github.com/launchdarkly/php-server-sdk/issues/326)) ([fe94ba5](https://github.com/launchdarkly/php-server-sdk/commit/fe94ba5d3647698c14237cf5a9da6ad9013ac08d))
+
 ## [6.13.4](https://github.com/launchdarkly/php-server-sdk/compare/6.13.3...6.13.4) (2026-12-09)
 
 
